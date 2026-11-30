@@ -19,3 +19,27 @@ test('site worker config', () => {
   assert.equal(c.main, undefined);
   assert.deepEqual(c.routes, [{ pattern: '2015.adhiyan.in', custom_domain: true }]);
 });
+
+const page = (p) => readFileSync(p, 'utf8');
+const localRefs = (html) => [...html.matchAll(/(?:src|href)="(\/[^"#?]*\.[a-z0-9]+)"/g)].map((m) => m[1]);
+
+test('home page files exist', () => {
+  for (const ref of localRefs(page('public/index.html')))
+    assert.ok(existsSync('public' + ref), ref);
+});
+test('home page has no old or remote code', () => {
+  const html = page('public/index.html');
+  assert.doesNotMatch(html, /app\.min|google-analytics\.com\/analytics|UA-3626417|fonts\.googleapis|http:\/\//);
+  assert.match(html, /googletagmanager\.com\/gtag\/js\?id=G-M0Q3R0M9Y4/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/2015\.adhiyan\.in\/">/);
+  assert.match(html, /href="\/one\/"/);
+});
+test('no push code and no remote CSS', () => {
+  assert.doesNotMatch(page('public/assets/js/app.js'), /subscribe|pushManager|serviceWorker/);
+  for (const f of ['app', 'bootstrap.min', 'font-awesome.min'])
+    assert.doesNotMatch(page(`public/assets/css/${f}.css`), /fonts\.googleapis/);
+});
+test('library versions', () => {
+  assert.match(page('public/assets/js/vendor/jquery.min.js'), /jQuery v3\.7\.1/);
+  assert.match(page('public/assets/js/vendor/bootstrap.min.js'), /Bootstrap v3\.4\.1/);
+});

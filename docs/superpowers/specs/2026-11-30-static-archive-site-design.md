@@ -55,7 +55,7 @@ There is no build step. `index.html` loads the files directly, in the current or
 | jQuery | Latest 3.x |
 | Bootstrap JavaScript | 3.4.1 |
 | Bootstrap theme CSS, Font Awesome | No change, to keep the design |
-| Fonts (Montserrat, Lato) | Serve from this host, so that they work offline |
+| Fonts | No web fonts. The served page never loaded Montserrat or Lato, so the current look stays |
 | A-Frame (`/one/`) | Latest 1.x. Replace `a-animation`, `look-at` and the layout component with current equivalents |
 | Music on `/one/` | Browsers block autoplay. Start it at the first tap or key press, with no visible change |
 | Links | Use `https` |
