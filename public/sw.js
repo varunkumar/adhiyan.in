@@ -85,14 +85,32 @@ async function asset(event) {
   return found;
 }
 
-// Media players ask for parts of a file. A cache can only hold a full file.
+// One download per file, shared by all range requests that wait for it.
+const downloads = new Map();
+
+function download(event, url) {
+  if (!downloads.has(url)) {
+    const full = update(event, url, url).then(async (response) => ({
+      status: response.status,
+      headers: response.headers,
+      body: await response.arrayBuffer()
+    }));
+    downloads.set(url, full.finally(() => downloads.delete(url)));
+  }
+  return downloads.get(url);
+}
+
+// Media players ask for parts of a file, and Safari needs a 206 answer.
+// A server can ignore Range, so always cut the part from the full file.
+// A cached media file stays until CACHE changes.
 async function range(event) {
   const { url, headers } = event.request;
   const cache = await caches.open(CACHE);
-  const found = await cache.match(url);
+  let found = await cache.match(url);
   if (!found) {
-    event.waitUntil(update(event, url, url).catch(() => {}));
-    return fetch(event.request);
+    const full = await download(event, url);
+    found = new Response(full.body, { status: full.status, headers: full.headers });
+    if (full.status !== 200) return found;
   }
   const body = await found.arrayBuffer();
   const size = body.byteLength;

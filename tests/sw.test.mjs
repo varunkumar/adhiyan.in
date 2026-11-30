@@ -146,12 +146,36 @@ test('range past the end', async () => {
   assert.equal((await sw.get('/m.mp3', { headers: { range: 'bytes=20-' } })).status, 416);
 });
 test('range not cached', async () => {
-  // The network gives 206 for the range request, and 200 for the full file.
-  const sw = load(async (r) => (typeof r === 'string' ? new Response('0123456789') : new Response('23', { status: 206 })));
-  const r = await sw.get('/m.mp3', { headers: { range: 'bytes=2-3' } });
+  // A server can ignore Range and give 200. The worker must still answer 206.
+  const asked = [];
+  const sw = load(async (r) => { asked.push(typeof r); return new Response('0123456789'); });
+  const r = await sw.get('/m.mp3', { headers: { range: 'bytes=0-1' } });
   assert.equal(r.status, 206);
+  assert.equal(await r.text(), '01');
   await sw.settle();
   assert.equal(await sw.cached('/m.mp3'), '0123456789');
+  assert.deepEqual(asked, ['string']);
+});
+test('parallel range requests share one download', async () => {
+  let downloads = 0;
+  const sw = load(async () => { downloads++; return new Response('0123456789'); });
+  const bodies = await Promise.all(['bytes=0-1', 'bytes=2-'].map(async (range) =>
+    (await sw.get('/m.mp3', { headers: { range } })).text()));
+  assert.deepEqual(bodies, ['01', '23456789']);
+  assert.equal(downloads, 1);
+});
+test('failed download is not kept', async () => {
+  let online = false;
+  const sw = load(async () => { if (!online) throw new TypeError('offline'); return new Response('0123'); });
+  await assert.rejects(sw.get('/m.mp3', { headers: { range: 'bytes=0-1' } }));
+  online = true;
+  assert.equal(await (await sw.get('/m.mp3', { headers: { range: 'bytes=0-1' } })).text(), '01');
+});
+test('range for a missing file', async () => {
+  const sw = load(async () => new Response('no', { status: 404 }));
+  assert.equal((await sw.get('/m.mp3', { headers: { range: 'bytes=0-1' } })).status, 404);
+  await sw.settle();
+  assert.equal(await sw.cached('/m.mp3'), undefined);
 });
 test('ignored requests', () => {
   const sw = load();

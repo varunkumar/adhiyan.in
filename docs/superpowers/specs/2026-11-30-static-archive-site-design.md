@@ -70,7 +70,8 @@ If the A-Frame upgrade cannot keep the scene's look and behaviour, stop and ask 
   - Other same-origin files: serve from cache, then update the cache.
   - Precache the home page and its files. Cache `/one/` files on the first visit.
   - Use a versioned cache name. Delete old caches on activation.
-- Register it on both pages.
+- Register it on both pages. When a new worker replaces an old one, reload the open page once.
+- Answer media range requests with 206 from the full file.
 - `_headers`: browsers must revalidate `sw.js`.
 - Manifest (`2015.adhiyan.in` only), per the current W3C Web Application Manifest:
   - Serve it as `manifest.webmanifest` with type `application/manifest+json`.

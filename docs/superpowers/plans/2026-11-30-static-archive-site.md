@@ -334,3 +334,6 @@ test('apex config', () => {
 | `curl -sI 'https://adhiyan.in/one/?a=1'` and `www` | 302 to the same path on `2015` |
 | `curl -sI https://adhiyan.in/sw.js` | 200, JavaScript |
 | Browser on `2015.adhiyan.in` | Install and offline work. GA4 Realtime shows the visit. |
+| `curl -sI -H 'Range: bytes=0-1' https://2015.adhiyan.in/assets/sound/background.mp3` | Record 206 or 200. With 200, Safari can play no music on a first visit that starts at `/one/`. |
+| Safari (owner) | Music plays on `/one/`. |
+| Contact form (owner) | One real test message arrives in the Google Form. |
