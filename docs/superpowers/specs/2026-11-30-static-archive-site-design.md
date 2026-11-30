@@ -8,7 +8,7 @@ This site becomes an archive. A new site, built later with Adhiyan, takes `adhiy
 
 ## Goals
 
-- Serve the site at `first-site.adhiyan.in`.
+- Serve the site at `2015.adhiyan.in`.
 - Keep the visual design.
 - Keep it an installable PWA that works offline.
 - Remove the Node backend.
@@ -32,11 +32,11 @@ This site becomes an archive. A new site, built later with Adhiyan, takes `adhiy
 
 ### Workers
 
-1. `adhiyan-first-site`: static assets only, from `public/`. Custom domain `first-site.adhiyan.in`. Unknown paths return 404.
+1. `adhiyan-2015`: static assets only, from `public/`. Custom domain `2015.adhiyan.in`. Unknown paths return 404.
 2. `adhiyan-apex`: in `apex/`. Custom domains `adhiyan.in` and `www.adhiyan.in`.
    - `/sw.js`: returns a service worker that deletes all caches, unregisters itself and reloads open pages.
    - `/robots.txt`: returns its own file, with `Allow: /`.
-   - All other paths: 302 to the same path and query on `first-site.adhiyan.in`.
+   - All other paths: 302 to the same path and query on `2015.adhiyan.in`.
    - No sitemap, because the apex has no indexable page.
 
 ### Removal
@@ -44,7 +44,6 @@ This site becomes an archive. A new site, built later with Adhiyan, takes `adhiy
 - `app.js`, `router.js`, `views/`, MongoDB, login, push notifications.
 - All current npm dependencies, `gruntfile.js`, `.jscsrc`.
 - `index-src.html`, the minified bundles, the source map, the cache polyfill.
-- Universal Analytics code (Google stopped that service).
 
 There is no build step. `index.html` loads the files directly, in the current order.
 `package.json` has only Wrangler, with scripts to run and deploy.
@@ -60,6 +59,7 @@ There is no build step. `index.html` loads the files directly, in the current or
 | A-Frame (`/one/`) | Latest 1.x. Replace `a-animation`, `look-at` and the layout component with current equivalents |
 | Music on `/one/` | Browsers block autoplay. Start it at the first tap or key press, with no visible change |
 | Links | Use `https` |
+| Google Analytics | Replace the Universal Analytics code with the GA4 tag, on both pages. The owner supplies the measurement ID (`G-...`) |
 
 If the A-Frame upgrade cannot keep the scene's look and behaviour, stop and ask the owner.
 
@@ -78,7 +78,7 @@ If the A-Frame upgrade cannot keep the scene's look and behaviour, stop and ask 
 
 - `robots.txt`: allow all, with the `Sitemap:` line.
 - `sitemap.xml`: `/` and `/one/`.
-- Canonical links point to `first-site.adhiyan.in`.
+- Canonical links point to `2015.adhiyan.in`.
 
 ## Effects to accept
 
