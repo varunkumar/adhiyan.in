@@ -1,113 +1,109 @@
-importScripts('/assets/js/serviceworker-cache-polyfill.js');
-
-var CACHE_NAME = 'adhiyan-cache-20160711';
-var urlsToCache = [
+// Change CACHE when you change a file in public/.
+const CACHE = 'adhiyan-2015-v1';
+const SHELL = [
   '/',
-  '/index.html',
-  '/one/',
-  '/one/index.html',
-  '/assets/css/app.min.css',
-  '/assets/js/app.min.js'
+  '/manifest.webmanifest',
+  '/assets/css/bootstrap.min.css',
+  '/assets/css/app.css',
+  '/assets/css/font-awesome.min.css',
+  '/assets/fonts/fontawesome-webfont.woff2?v=4.4.0',
+  '/assets/js/vendor/jquery.min.js',
+  '/assets/js/vendor/bootstrap.min.js',
+  '/assets/js/vendor/jquery.easing.min.js',
+  '/assets/js/classie.js',
+  '/assets/js/cbpAnimatedHeader.js',
+  '/assets/js/jqBootstrapValidation.js',
+  '/assets/js/contactme.js',
+  '/assets/js/app.js',
+  '/assets/js/sw-register.js',
+  '/assets/img/profile.jpg',
+  '/assets/img/divvya.jpg',
+  '/assets/img/varun.jpg',
+  '/assets/img/wallpaper.jpg',
+  '/assets/favicons/favicon-32x32.png',
+  '/assets/favicons/android-icon-192x192.png'
 ];
 
-self.addEventListener('install', function(event) {
-  // Perform install steps
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-    .then(function(cache) {
-      console.log('Opened cache');
-      return cache.addAll(urlsToCache);
-    })
-  );
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(SHELL);
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener('fetch', function(event) {
-  event.respondWith(
-    caches.match(event.request)
-    .then(function(response) {
-      // Cache hit - return response
-      if (response) {
-        console.log('Cache hit for \'' + event.request.url + '\'- return response');
-        return response;
-      }
-
-      console.log('Cache miss for \'' + event.request.url + '\'');
-
-      // IMPORTANT: Clone the request. A request is a stream and
-      // can only be consumed once. Since we are consuming this
-      // once by cache and once by the browser for fetch, we need
-      // to clone the response
-      var fetchRequest = event.request.clone();
-
-      return fetch(fetchRequest).then(
-        function(response) {
-          // Check if we received a valid response
-          if (!response || response.status !== 200 || response.type !== 'basic') {
-            console.log('Invalid response for \'' + event.request.url + '\'');
-            return response;
-          }
-
-          // Cache only '/assets'
-          if (event.request.url.indexOf('/assets') == -1) {
-            console.log('Not an asset \'' + event.request.url + '\'');
-            return response;
-          }
-
-          // IMPORTANT: Clone the response. A response is a stream
-          // and because we want the browser to consume the response
-          // as well as the cache consuming the response, we need
-          // to clone it so we have 2 stream.
-          var responseToCache = response.clone();
-          console.log('Updating cache for \'' + event.request.url + '\'');
-          caches.open(CACHE_NAME)
-            .then(function(cache) {
-              cache.put(event.request, responseToCache);
-            });
-
-          return response;
-        }
-      );
-    })
-  );
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter((n) => n !== CACHE).map((n) => caches.delete(n)));
+    await self.clients.claim();
+  })());
 });
 
-self.addEventListener('push', function(event) {
-  console.log('Received a push message', event);
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  if (new URL(request.url).origin !== self.location.origin) return;
 
-  fetch('/notifications').then(function(response) {
-    if (response.status !== 200) {
-      console.log('Looks like there was a problem. Status Code: ' + response.status);
-      throw new Error();
-    }
-
-    return response.json().then(function(data) {
-      if (data.error || !data.notification) {
-        console.error('The API returned an error.', data.error);
-        throw new Error();
-      }
-
-      var title = data.notification.title;
-      var message = data.notification.message;
-      var icon = data.notification.icon;
-      var notificationTag = data.notification.tag;
-
-      return self.registration.showNotification(title, {
-        body: message,
-        icon: icon,
-        tag: notificationTag
-      });
-    });
-  }).catch(function(err) {
-    console.error('Unable to retrieve data', err);
-
-    var title = 'An error occurred';
-    var message = 'We were unable to get the information for this push message';
-    var icon = '/assets/favicons/android-icon-192x192.png';
-    var notificationTag = 'notification-error';
-    return self.registration.showNotification(title, {
-      body: message,
-      icon: icon,
-      tag: notificationTag
-    });
-  });
+  if (request.mode === 'navigate') event.respondWith(page(event));
+  else if (request.headers.has('range')) event.respondWith(range(event));
+  else event.respondWith(asset(event));
 });
+
+// Fetch from the network and keep a copy of each good response.
+async function update(event, request, key) {
+  const response = await fetch(request);
+  if (response.status === 200 && !response.redirected) {
+    const copy = response.clone();
+    event.waitUntil(caches.open(CACHE).then((cache) => cache.put(key, copy)));
+  }
+  return response;
+}
+
+// Pages: network first, then cache.
+async function page(event) {
+  const url = new URL(event.request.url);
+  try {
+    return await update(event, event.request, url.origin + url.pathname);
+  } catch (error) {
+    const cache = await caches.open(CACHE);
+    const found = await cache.match(url.href, { ignoreSearch: true }) ||
+      await cache.match(url.pathname.replace(/\/?$/, '/')) ||
+      await cache.match('/');
+    if (found) return found;
+    throw error;
+  }
+}
+
+// Other files: serve from the cache, then update the cache.
+async function asset(event) {
+  const cache = await caches.open(CACHE);
+  const found = await cache.match(event.request.url);
+  const fresh = update(event, event.request, event.request.url);
+  if (!found) return fresh;
+  event.waitUntil(fresh.catch(() => {}));
+  return found;
+}
+
+// Media players ask for parts of a file. A cache can only hold a full file.
+async function range(event) {
+  const { url, headers } = event.request;
+  const cache = await caches.open(CACHE);
+  const found = await cache.match(url);
+  if (!found) {
+    event.waitUntil(update(event, url, url).catch(() => {}));
+    return fetch(event.request);
+  }
+  const body = await found.arrayBuffer();
+  const size = body.byteLength;
+  const [, from, to] = /^bytes=(\d*)-(\d*)$/.exec(headers.get('range')) || [];
+  const start = from ? Number(from) : Math.max(size - Number(to), 0);
+  const end = from && to ? Math.min(Number(to), size - 1) : size - 1;
+  if (!(from || to) || start > end) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  }
+  const partial = new Headers(found.headers);
+  partial.set('Content-Range', `bytes ${start}-${end}/${size}`);
+  partial.set('Content-Length', String(end - start + 1));
+  return new Response(body.slice(start, end + 1), { status: 206, headers: partial });
+}

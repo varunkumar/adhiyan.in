@@ -22,7 +22,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicons/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicons/favicon-96x96.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicons/favicon-16x16.png">
-  <link rel="manifest" href="/assets/favicons/manifest.json">
+  <link rel="manifest" href="/manifest.webmanifest">
   <meta name="msapplication-TileColor" content="#ffffff">
   <meta name="msapplication-TileImage" content="/assets/favicons/ms-icon-144x144.png">
   <meta name="theme-color" content="#ffffff">
@@ -135,18 +135,6 @@
   <source src="/assets/sound/background.mp3" type="audio/mpeg">
 </audio>
   <script>
-  // Install ServiceWorker
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').then(function(registration) {
-      // Registration was successful
-      console.log('ServiceWorker registration successful with scope: ', registration.scope);
-    }).catch(function(err) {
-      // registration failed :(
-      console.log('ServiceWorker registration failed: ', err);
-    });
-  }
-  </script>
-  <script>
   // Browsers block autoplay. Start the music at the first tap or key press.
   ['pointerdown', 'keydown'].forEach(function(type) {
     addEventListener(type, function() {
@@ -155,6 +143,7 @@
     }, { capture: true });
   });
   </script>
+  <script src="/assets/js/sw-register.js"></script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-M0Q3R0M9Y4"></script>
   <script>
     window.dataLayer = window.dataLayer || [];

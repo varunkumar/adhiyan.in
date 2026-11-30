@@ -59,3 +59,31 @@ test('cube images keep the old positions', () => {
   const found = [...html.matchAll(/<a-image position="([^"]+)" look-at="#player" src="#img-(\d+)"/g)].map((m) => `${m[2]}:${m[1]}`);
   assert.deepEqual(found, ['31:2.5 0 0', '32:0 2.5 0', '33:0 0 2.5', '34:-2.5 0 0', '35:0 -2.5 0', '36:0 0 -2.5']);
 });
+
+test('manifest', () => {
+  const m = json('public/manifest.webmanifest');
+  assert.deepEqual([m.id, m.start_url, m.scope, m.display, m.lang], ['/', '/', '/', 'standalone', 'en']);
+  assert.ok(m.description);
+  assert.equal(m.gcm_sender_id, undefined);
+  for (const s of ['192x192', '512x512']) assert.ok(m.icons.some((i) => i.sizes === s), s);
+  assert.ok(m.icons.some((i) => i.purpose === 'maskable'));
+  assert.deepEqual(new Set(m.screenshots.map((s) => s.form_factor)), new Set(['wide', 'narrow']));
+  for (const i of [...m.icons, ...m.screenshots]) {
+    const b = readFileSync('public' + i.src); // PNG header holds width and height
+    assert.equal(`${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`, i.sizes, i.src);
+    assert.ok(!('density' in i));
+  }
+});
+test('pages use the manifest and register the worker', () => {
+  for (const p of ['public/index.html', 'public/one/index.html']) {
+    assert.match(page(p), /rel="manifest" href="\/manifest\.webmanifest"/);
+    assert.match(page(p), /src="\/assets\/js\/sw-register\.js"/);
+  }
+});
+test('search files and headers', () => {
+  assert.equal(page('public/robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://2015.adhiyan.in/sitemap.xml\n');
+  const locs = [...page('public/sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(locs, ['https://2015.adhiyan.in/', 'https://2015.adhiyan.in/one/']);
+  assert.match(page('public/_headers'), /\/sw\.js\n\s+Cache-Control: no-cache/);
+  assert.match(page('public/_headers'), /\/manifest\.webmanifest\n\s+Content-Type: application\/manifest\+json/);
+});
