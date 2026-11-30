@@ -7,20 +7,22 @@ The first site for Adhiyan. It is a static PWA on Cloudflare Workers.
 | `2015.adhiyan.in` | `adhiyan-2015` | `public/` |
 | `adhiyan.in`, `www.adhiyan.in` | `adhiyan-apex` (temporary redirect) | `apex/` |
 
+## Archive
+
+The tag `2015-archive` marks the archived site (commit `da3707b`).
+
+To see that code, run `git switch --detach 2015-archive`.
+
 ## Deployment
 
-Cloudflare Workers Builds deploys `adhiyan-2015` on each push to `main`.
+There is no automatic deployment. A push to `main` does not change the live site.
 
-| Setting | Value |
-|---|---|
-| Build command | `npm test` |
-| Deploy command | `npm run deploy` |
-| Root directory | `/` |
-| Non-production branch builds | Off |
+To deploy `adhiyan-2015`:
 
-A failed test stops the deployment.
+1. Run `npm test`.
+2. Run `npm run deploy`.
 
-`adhiyan-apex` is temporary and has no automatic deployment. If you change `apex/`, run `npm run deploy:apex`.
+`adhiyan-apex` is temporary. If you change `apex/`, run `npm run deploy:apex`.
 
 When the new site takes `adhiyan.in`:
 
