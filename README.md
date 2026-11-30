@@ -9,16 +9,23 @@ The first site for Adhiyan. It is a static PWA on Cloudflare Workers.
 
 ## Deployment
 
-Cloudflare Workers Builds deploys both Workers on each push to `main`.
+Cloudflare Workers Builds deploys `adhiyan-2015` on each push to `main`.
 
-| Setting | `adhiyan-2015` | `adhiyan-apex` |
-|---|---|---|
-| Build command | `npm test` | `npm test` |
-| Deploy command | `npm run deploy` | `npm run deploy:apex` |
-| Root directory | `/` | `/` |
-| Non-production branch builds | Off | Off |
+| Setting | Value |
+|---|---|
+| Build command | `npm test` |
+| Deploy command | `npm run deploy` |
+| Root directory | `/` |
+| Non-production branch builds | Off |
 
 A failed test stops the deployment.
+
+`adhiyan-apex` is temporary and has no automatic deployment. If you change `apex/`, run `npm run deploy:apex`.
+
+When the new site takes `adhiyan.in`:
+
+1. Remove the `adhiyan.in` and `www` domains from `adhiyan-apex`.
+2. Keep the cleanup service worker at `/sw.js`, or give the new service worker that file name.
 
 ## Commands
 
