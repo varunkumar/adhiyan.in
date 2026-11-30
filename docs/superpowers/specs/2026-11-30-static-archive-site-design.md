@@ -72,7 +72,13 @@ If the A-Frame upgrade cannot keep the scene's look and behaviour, stop and ask 
   - Use a versioned cache name. Delete old caches on activation.
 - Register it on both pages.
 - `_headers`: browsers must revalidate `sw.js`.
-- Manifest: remove `gcm_sender_id`. Set `id`, `start_url` and `scope` to `/`. Add a 512 px icon from the best source in the repo.
+- Manifest (`2015.adhiyan.in` only), per the current W3C Web Application Manifest:
+  - Serve it as `manifest.webmanifest` with type `application/manifest+json`.
+  - Remove `gcm_sender_id` and the `density` fields.
+  - Set `id`, `start_url` and `scope` to `/`. Add `description` and `lang`.
+  - Provide 192 px and 512 px icons, and a maskable icon, from the best source in the repo.
+  - Add `screenshots` for the install dialog.
+- Service workers use current APIs (`async`/`await`, no polyfill).
 
 ### Search files
 
