@@ -1,0 +1,11 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "adhiyan-apex",
+  "main": "index.js",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "adhiyan.in", "custom_domain": true },
+    { "pattern": "www.adhiyan.in", "custom_domain": true }
+  ]
+}
