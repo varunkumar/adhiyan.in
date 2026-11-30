@@ -59,7 +59,7 @@ There is no build step. `index.html` loads the files directly, in the current or
 | A-Frame (`/one/`) | Latest 1.x. Replace `a-animation`, `look-at` and the layout component with current equivalents |
 | Music on `/one/` | Browsers block autoplay. Start it at the first tap or key press, with no visible change |
 | Links | Use `https` |
-| Google Analytics | Replace the Universal Analytics code with the GA4 tag, on both pages. The owner supplies the measurement ID (`G-...`) |
+| Google Analytics | Replace the Universal Analytics code with the GA4 tag, on both pages. Measurement ID: `G-M0Q3R0M9Y4` |
 
 If the A-Frame upgrade cannot keep the scene's look and behaviour, stop and ask the owner.
 
