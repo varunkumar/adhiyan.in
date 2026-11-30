@@ -43,3 +43,19 @@ test('library versions', () => {
   assert.match(page('public/assets/js/vendor/jquery.min.js'), /jQuery v3\.7\.1/);
   assert.match(page('public/assets/js/vendor/bootstrap.min.js'), /Bootstrap v3\.4\.1/);
 });
+
+test('one page uses current A-Frame', () => {
+  const html = page('public/one/index.html');
+  for (const ref of localRefs(html)) assert.ok(existsSync('public' + ref), ref);
+  assert.doesNotMatch(html, /<a-animation|serviceworker-cache-polyfill/);
+  assert.equal((html.match(/animation="property: rotation/g) || []).length, 4);
+  assert.equal((html.match(/<a-image /g) || []).length, 36);
+  assert.match(html, /G-M0Q3R0M9Y4/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/2015\.adhiyan\.in\/one\/">/);
+});
+
+test('cube images keep the old positions', () => {
+  const html = page('public/one/index.html');
+  const found = [...html.matchAll(/<a-image position="([^"]+)" look-at="#player" src="#img-(\d+)"/g)].map((m) => `${m[2]}:${m[1]}`);
+  assert.deepEqual(found, ['31:2.5 0 0', '32:0 2.5 0', '33:0 0 2.5', '34:-2.5 0 0', '35:0 -2.5 0', '36:0 0 -2.5']);
+});
